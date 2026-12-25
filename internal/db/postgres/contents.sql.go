@@ -81,14 +81,15 @@ func (q *Queries) ListContentIDsWithStartDate(ctx context.Context) ([]ListConten
 }
 
 const listContentsForRaidList = `-- name: ListContentsForRaidList :many
-SELECT content_id, title, top_level, start_date FROM batorment_v3.contents WHERE deleted_at IS NULL ORDER BY start_date ASC
+SELECT content_id, title, top_level, start_date, ko_start_date FROM batorment_v3.contents WHERE deleted_at IS NULL ORDER BY start_date ASC
 `
 
 type ListContentsForRaidListRow struct {
-	ContentID string             `json:"content_id"`
-	Title     string             `json:"title"`
-	TopLevel  TopLevel           `json:"top_level"`
-	StartDate pgtype.Timestamptz `json:"start_date"`
+	ContentID   string             `json:"content_id"`
+	Title       string             `json:"title"`
+	TopLevel    TopLevel           `json:"top_level"`
+	StartDate   pgtype.Timestamptz `json:"start_date"`
+	KoStartDate pgtype.Timestamptz `json:"ko_start_date"`
 }
 
 func (q *Queries) ListContentsForRaidList(ctx context.Context) ([]ListContentsForRaidListRow, error) {
@@ -105,6 +106,7 @@ func (q *Queries) ListContentsForRaidList(ctx context.Context) ([]ListContentsFo
 			&i.Title,
 			&i.TopLevel,
 			&i.StartDate,
+			&i.KoStartDate,
 		); err != nil {
 			return nil, err
 		}
