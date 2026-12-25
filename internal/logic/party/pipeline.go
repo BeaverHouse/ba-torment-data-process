@@ -14,6 +14,7 @@ import (
 	gopostgres "github.com/BeaverHouse/go-common/database/postgres"
 	"github.com/BeaverHouse/go-common/errorhandle"
 	"github.com/BeaverHouse/go-common/logger"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type raidListItem struct {
@@ -25,6 +26,15 @@ type raidListItem struct {
 	TopLevel     string    `json:"top_level"`
 	PartyUpdated bool      `json:"party_updated"`
 	StartDate    time.Time `json:"start_date"`
+	// The season's start on the Korean and global servers; absent until announced.
+	KoStartDate *time.Time `json:"ko_start_date,omitempty"`
+}
+
+func announcedDate(date pgtype.Timestamptz) *time.Time {
+	if !date.Valid {
+		return nil
+	}
+	return &date.Time
 }
 
 // ProcessAllRaids orchestrates the full raid-processing run: it lists raid
@@ -78,6 +88,7 @@ func ProcessAllRaids(log logger.Logger, dryRun bool, recent int) error {
 			TopLevel:     string(content.TopLevel),
 			PartyUpdated: partyUpdated[content.ContentID],
 			StartDate:    content.StartDate.Time,
+			KoStartDate:  announcedDate(content.KoStartDate),
 		})
 	}
 
