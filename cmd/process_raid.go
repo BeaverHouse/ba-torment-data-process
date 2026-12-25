@@ -30,6 +30,6 @@ var processRaidCmd = &cobra.Command{
 
 func init() {
 	processRaidCmd.Flags().Bool("dry-run", false, "Run in dry-run mode (no actual uploads)")
-	processRaidCmd.Flags().Int("recent", 5, "Number of recent raids to fully process from DuckDB (older ones use cached S3 data)")
+	processRaidCmd.Flags().Int("recent", 10, "Number of recent raids to fully process from DuckDB (older ones use cached S3 data)")
 	rootCmd.AddCommand(processRaidCmd)
 }
